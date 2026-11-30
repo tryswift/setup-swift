@@ -141,6 +141,26 @@ jobs:
       - name: Expect a clear failure
         run: test "${{ steps.setup.outcome }}" = "failure"
 
+  swift-version-file:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      # Surrounding whitespace and a CRLF line ending must be trimmed.
+      - run: printf ' 6.4.1 \r\n\n' > .swift-version
+      - id: setup
+        uses: ./
+      - run: test "${{ steps.setup.outputs.version }}" = "6.4.1"
+
+  missing-swift-version-file:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - id: setup
+        uses: ./
+        continue-on-error: true
+      - name: Expect a clear failure
+        run: test "${{ steps.setup.outcome }}" = "failure"
+
   swift-sdks:
     name: sdks (${{ matrix.sdk }}, ${{ matrix.os }}, ${{ matrix.swift }})
     runs-on: ${{ matrix.os }}
