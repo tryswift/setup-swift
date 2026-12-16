@@ -1,7 +1,8 @@
 #!/usr/bin/env bash
 # Installs Swift SDK bundles (static-linux, wasm, android) matching the toolchain.
-# Each bundle's sha256 must equal the value pinned in sdk-checksums.txt; when gpg is
-# available the published .sig must also verify (verify-gpg.sh policy).
+# A bundle with a sha256 pinned in sdk-checksums.txt must match it, and its published .sig must also
+# verify when gpg is available. A bundle with no pin must have a .sig that verifies, so gpg is then
+# required (verify-gpg.sh policy, the same as the Linux toolchain).
 # Inputs (env): SWIFT_VERSION, SWIFT_SDKS (comma/space separated), optional ANDROID_NDK_HOME.
 set -euo pipefail
 
@@ -34,19 +35,22 @@ for kind in $requested; do
     *) echo "::error::Unknown swift-sdks entry '$kind' (expected static-linux, wasm or android)"; exit 1 ;;
   esac
   expected="$(awk -v v="$v" -v k="$kind" '$1 == v && $2 == k {print $3}' "$here/sdk-checksums.txt")"
-  if [ -z "$expected" ]; then
-    echo "::error::No pinned checksum for the '$kind' SDK at Swift $v; add it to sdk-checksums.txt (see README)"
+  if [ -z "$expected" ] && ! command -v gpg > /dev/null; then
+    echo "::error::No pinned checksum for the '$kind' SDK at Swift $v and gpg is not installed to verify its signature; install gpg or add the checksum to sdk-checksums.txt (see README)"
     exit 1
   fi
   url="https://download.swift.org/swift-${v}-release/${dir}/swift-${v}-RELEASE/${file}"
   echo "Downloading $url"
   fetch "$url" "$work/$file"
   actual="$(sha256_of "$work/$file")"
-  if [ "$actual" != "$expected" ]; then
+  if [ -z "$expected" ]; then
+    echo "::warning::No pinned checksum for the '$kind' SDK at Swift $v; relying on its GPG signature only (sha256 $actual)"
+  elif [ "$actual" != "$expected" ]; then
     echo "::error::sha256 mismatch for $file: expected $expected, got $actual"
     exit 1
+  else
+    echo "sha256 OK for $file"
   fi
-  echo "sha256 OK for $file"
   if command -v gpg > /dev/null; then
     fetch "$url.sig" "$work/$file.sig"
     verify_gpg_signature "$work/$file" "$work/$file.sig" "$work"

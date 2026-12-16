@@ -7,7 +7,11 @@
 #
 # To add a version see "Updating the SDK checksums" in README.md. 6.4.1 values match the
 # checksums printed on https://www.swift.org/install/linux/ and the Android/WebAssembly getting-started
-# pages; 6.3.3 values were computed from bundles whose .sig verified against the pinned keys.
+# pages; 6.3.3 and later values were computed from bundles whose .sig verified against the pinned keys
+# (pin-sdk-checksums.sh).
+6.4.4 static-linux 3360d7f1266fa76c74dd5ab91faab000486d536b3fcebea7166e36580c398e2c
+6.4.4 wasm         01e9c7af493f398d545050d5279901fff0fd9f3d0bd2fb345fd5ea862063a734
+6.4.4 android      02cbb6152920de71709c135d21e4b6797ee136825f834ed68396246f4a20f770
 6.4.1 static-linux cef5592d7430ed3c5ae1ddda479849c6f5252bd94a5723db1559f984caf38a7c
 6.4.1 wasm         783e6128d174d9f975b4eda68be02a5960681b723ef372e6876a7c2543a365d8
 6.4.1 android      a356b79f8f1daa6ae3a66f4c556966ca20c0208b3659805cf30a83a0a31d6772

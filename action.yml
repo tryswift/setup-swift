@@ -15,7 +15,8 @@ inputs:
   swift-sdks:
     description: >-
       Comma or space separated Swift SDKs to install after the toolchain: static-linux, wasm, android.
-      Each bundle is checked against the sha256 pinned in sdk-checksums.txt.
+      Each bundle is checked against the sha256 pinned in sdk-checksums.txt, or, for a release not
+      pinned yet, against its GPG signature.
     required: false
     default: ""
   use-preinstalled:
