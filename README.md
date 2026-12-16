@@ -76,7 +76,7 @@ emitted); that toolchain is **not verified** by this action.
 | Ubuntu (any release swift.org publishes, e.g. 22.04 / 24.04 / 26.04), x86_64 and aarch64 | `swift-<v>-RELEASE-ubuntuNN.NN[-aarch64].tar.gz` | GPG `.sig` against pinned swift.org keys |
 | macOS (any runner) | `swift-<v>-RELEASE-osx.pkg` | `pkgutil --check-signature`, notarization, pinned Developer ID team |
 | Windows, x86_64 and arm64 | `swift-<v>-RELEASE-windows10[-arm64].exe` | Authenticode `Valid` and signer subject (Apple Inc.) |
-| Swift SDKs (`static-linux`, `wasm`, `android`) on any host | `swift-<v>-RELEASE_<kind>.artifactbundle.tar.gz` | sha256 pinned in `sdk-checksums.txt`, plus GPG `.sig` when `gpg` exists |
+| Swift SDKs (`static-linux`, `wasm`, `android`) on any host | `swift-<v>-RELEASE_<kind>.artifactbundle.tar.gz` | sha256 pinned in `sdk-checksums.txt`, plus GPG `.sig` when `gpg` exists; GPG `.sig` only for a release not pinned yet |
 
 Other Linux distributions and architectures fail with an explicit error. Not every version is
 published for every platform (for example, newer releases have no Ubuntu 20.04 build); a missing
@@ -116,8 +116,9 @@ OptionsInstallNoAssertsToolchain=1`, and the toolchain directory selected must b
 
 Each bundle is downloaded by the action (never by `swift sdk install <url>`), compared with the sha256 in
 [`sdk-checksums.txt`](sdk-checksums.txt), GPG-verified against the pinned keys when `gpg` is installed, and
-installed from the local file. For Android, the `setup-android-sdk.sh` helper that is run must be byte-identical to
-the one inside the verified archive, and a pre-existing bundle of the same name is rejected. A version with no entry fails with a clear message. Afterwards use the
+installed from the local file. A release that `sdk-checksums.txt` does not pin yet is installed on its GPG
+signature alone, the same check the Linux toolchain gets, with a warning; without `gpg` it fails. For Android, the `setup-android-sdk.sh` helper that is run must be byte-identical to
+the one inside the verified archive, and a pre-existing bundle of the same name is rejected. Afterwards use the
 SDK id or triple from `swift sdk list`, e.g. `swift build --swift-sdk swift-6.4.1-RELEASE_wasm`,
 `--swift-sdk x86_64-swift-linux-musl`, or `--swift-sdk aarch64-unknown-linux-android28 --static-swift-stdlib`.
 
@@ -129,10 +130,10 @@ needs r30; `macos-latest` currently ships r27 and fails to link, install a newer
 
 ### Updating the SDK checksums
 
-For a new Swift version, take the `--checksum` values printed on the swift.org install pages
-(<https://www.swift.org/install/linux/>, the WebAssembly and Android getting-started articles) or compute
-`shasum -a 256` of each bundle after confirming its `.sig` verifies against the pinned keys, then add
-`<version> <kind> <sha256>` lines to `sdk-checksums.txt`.
+[`pin-sdks.yml`](.github/workflows/pin-sdks.yml) runs weekly. When the newest swift.org release is not
+pinned, it runs [`pin-sdk-checksums.sh`](pin-sdk-checksums.sh), which verifies each bundle's `.sig` against
+the pinned keys before recording its sha256, and opens a pull request. To pin a release by hand, run
+`bash pin-sdk-checksums.sh <version>` (needs `gpg`) or dispatch the workflow with `swift-version`.
 
 ## How verification works
 
